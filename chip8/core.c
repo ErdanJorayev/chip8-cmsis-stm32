@@ -2,10 +2,10 @@
 #include <string.h>
 #include <stdlib.h>
 
-// CHIP-8 instructions
+// Инструкции CHIP-8
 void Chip8_Cycle(Chip8 *chip8) 
 {
-    // Так как опкод состоит из 2 частей, а наш проц 8-битный
+    // Опкод состоит из 2-х частей
     chip8->opcode = (chip8->memory[chip8->pc] << 8) | chip8->memory[chip8->pc + 1];
     chip8->pc += 2;
 
@@ -18,7 +18,8 @@ void Chip8_Cycle(Chip8 *chip8)
 
     switch (opcode & 0xF000) // Вот тут мы выделяем именно первые 4 бита опкода (1111 0000 0000 0000)
     {                        // По сути данные биты это номер команды
-        case 0x0000:         // Инструкции 00E0 и 00EE
+        
+        case 0x0000:         // Инструкции: 00E0 и 00EE
         {
             if (opcode == 0x00E0)                              // Если опкод 00E0, стираем экран
                 memset(chip8->video, 0, sizeof(chip8->video)); // То есть обнуляем память 
@@ -144,7 +145,7 @@ void Chip8_Cycle(Chip8 *chip8)
 
                 case 0xE: // Инструкция 8XYE: Побитовый сдвиг влево
                 {
-                    uint8_t msb = (chip8->registers[X] & 0x80) >> 7; // Вытаскиваем самый старший (левый) бит регистра VX
+                    uint8_t msb = (chip8->registers[X] & 0x80) >> 7; // Вытаскиваем самый старший бит регистра VX
                     chip8->registers[X] <<= 1;                       // Сдвигаем биты регистра VX влево на 1 шаг (умножение на 2)
                     chip8->registers[0xF] = msb;                     // Сохраняем вылетевший бит в системный регистр VF
                     break;
@@ -160,19 +161,19 @@ void Chip8_Cycle(Chip8 *chip8)
             break;
         }
 
-        case 0xA000: // Инструкция ANNN: LD I, addr (Загрузка индекса)
+        case 0xA000: // Инструкция ANNN: Загрузка индекса
         {
             chip8->index = NNN; // Записываем адрес NNN в индексный регистр I
             break;
         }
 
-        case 0xB000: // Инструкция BNNN: JP V0, addr (Прыжок со смещением V0)
+        case 0xB000: // Инструкция BNNN: Прыжок со смещением V0
         {
             chip8->pc = NNN + chip8->registers[0]; // Перезаписываем счетчик команд на адрес NNN плюс значение V0
             break;
         }
 
-        case 0xC000: // Инструкция CXNN: RND Vx, byte (Случайное число с маской NN)
+        case 0xC000: // Инструкция CXNN: Случайное число с маской NN
         {
             chip8->registers[X] = (rand() & 0xFF) & NN; // Генерируем случайный байт, накладываем маску NN и пишем в VX
             break;
@@ -182,7 +183,7 @@ void Chip8_Cycle(Chip8 *chip8)
         {
             uint8_t x_pos = chip8->registers[X] % 64; // Получаем координату X с защитой от вылета за экран
             uint8_t y_pos = chip8->registers[Y] % 32; // Получаем координату Y с защитой от вылета за экран
-            chip8->registers[0xF] = 0; // Сбрасываем флаг столкновения в VF перед отрисовкой
+            chip8->registers[0xF] = 0;                // Сбрасываем флаг столкновения в VF перед отрисовкой
 
             for (uint8_t row = 0; row < N; row++) // Цикл по строкам спрайта высотой N
             {
@@ -198,11 +199,11 @@ void Chip8_Cycle(Chip8 *chip8)
                         size_t screen_index = (x_pos + col) + ((y_pos + row) * 64); // Вычисляем индекс пикселя в массиве video
                         if (chip8->video[screen_index] == 0xFF) // Если пиксель на экране уже белый
                         {
-                            chip8->video[screen_index] = 0x0; // Гасим его (XOR-эффект)
-                            chip8->registers[0xF] = 1; // Фиксируем столкновение в регистре VF
+                            chip8->video[screen_index] = 0x0;   // Гасим его 
+                            chip8->registers[0xF] = 1;          // Фиксируем столкновение в регистре VF
                         }
                         else
-                            chip8->video[screen_index] = 0xFF; // Зажигаем пиксель белым цветом
+                            chip8->video[screen_index] = 0xFF;  // Зажигаем пиксель белым цветом
                     }
                 }
             }
@@ -213,14 +214,14 @@ void Chip8_Cycle(Chip8 *chip8)
         {
             switch (NN) // Смотрим на последние две цифры (байт NN) для выбора операции
             {
-                case 0x9E: // Инструкция EX9E: SKP Vx (Пропустить, если нажата)
+                case 0x9E: // Инструкция EX9E: Пропустить, если нажата
                 {
                     uint8_t key = chip8->registers[X]; // Получаем код клавиши из регистра VX
                     if (chip8->keypad[key] == 1) chip8->pc += 2; // Если клавиша нажата, перешагиваем следующий опкод
                     break;
                 }
 
-                case 0xA1: // Инструкция EXA1: SKNP Vx (Пропустить, если НЕ нажата)
+                case 0xA1: // Инструкция EXA1: Пропустить, если НЕ нажата
                 {
                     uint8_t key = chip8->registers[X]; // Получаем код клавиши из регистра VX
                     if (chip8->keypad[key] == 0) chip8->pc += 2; // Если клавиша отжата, перешагиваем следующий опкод
@@ -234,13 +235,13 @@ void Chip8_Cycle(Chip8 *chip8)
         {
             switch (NN) // Смотрим на последние две цифры (байт NN) для выбора операции
             {
-                case 0x07: // Инструкция FX07: LD Vx, DT (Прочитать таймер задержки)
+                case 0x07: // Инструкция FX07: Прочитать таймер задержки
                 {
                     chip8->registers[X] = chip8->delay_timer; // Записываем текущее значение таймера в регистр VX
                     break;
                 }
 
-                case 0x0A: // Инструкция FX0A: LD Vx, K (Ожидание нажатия клавиши)
+                case 0x0A: // Инструкция FX0A: Ожидание нажатия клавиши
                 {
                     bool key_pressed = false;    // Флаг, была ли нажата хоть одна кнопка
                     for (int i = 0; i < 16; i++) // Сканируем весь массив клавиатуры
@@ -256,31 +257,31 @@ void Chip8_Cycle(Chip8 *chip8)
                     break;
                 }
 
-                case 0x15: // Инструкция FX15: LD DT, Vx (Установить таймер задержки)
+                case 0x15: // Инструкция FX15: Установить таймер задержки
                 {
                     chip8->delay_timer = chip8->registers[X]; // Загружаем значение из регистра VX в таймер задержки
                     break;
                 }
 
-                case 0x18: // Инструкция FX18: LD ST, Vx (Установить звуковой таймер)
+                case 0x18: // Инструкция FX18: Установить звуковой таймер
                 {
                     chip8->sound_timer = chip8->registers[X]; // Загружаем значение из регистра VX в звуковой таймер
                     break;
                 }
 
-                case 0x1E: // Инструкция FX1E: ADD I, Vx (Сложить индекс и VX)
+                case 0x1E: // Инструкция FX1E: Сложить индекс и VX
                 {
                     chip8->index += chip8->registers[X]; // Прибавляем значение регистра VX к индексному регистру I
                     break;
                 }
 
-                case 0x29: // Инструкция FX29: LD F, Vx (Установить адрес шрифта)
+                case 0x29: // Инструкция FX29: Установить адрес шрифта
                 {
                     chip8->index = FONTSET_START_ADDRESS + (chip8->registers[X] * 5); // Считаем адрес встроенного спрайта-символа (каждый весит 5 байт)
                     break;
                 }
 
-                case 0x33: // Инструкция FX33: LD B, Vx (BCD представление числа)
+                case 0x33: // Инструкция FX33: BCD представление числа
                 {
                     uint8_t value = chip8->registers[X];                 // Берем число из VX (0-255)
                     chip8->memory[chip8->index]     = value / 100;       // Раскладываем сотни по адресу I
@@ -289,14 +290,14 @@ void Chip8_Cycle(Chip8 *chip8)
                     break;
                 }
 
-                case 0x55: // Инструкция FX55: LD [I], Vx (Сохранить регистры в память)
+                case 0x55: // Инструкция FX55: Сохранить регистры в память
                 {
                     for (uint8_t i = 0; i <= X; i++) 
                         chip8->memory[chip8->index + i] = chip8->registers[i]; // Пишем регистры от V0 до VX в память начиная с I
                     break;
                 }
 
-                case 0x65: // Инструкция FX65: LD Vx, [I] (Загрузить регистры из памяти)
+                case 0x65: // Инструкция FX65: Загрузить регистры из памяти
                 {
                     for (uint8_t i = 0; i <= X; i++) 
                         chip8->registers[i] = chip8->memory[chip8->index + i]; // Заполняем регистры от V0 до VX данными из памяти начиная с I

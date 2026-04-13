@@ -3,7 +3,7 @@
 #include "stm32f4xx.h"
 #include "ssd1306.h"
 #include "core.h"
-#include "pong.h"
+#include "games.h"
 #include "inits.h"
 
 enum games{ePong = 1, eTetris, eSpace_Invaders};
@@ -16,14 +16,13 @@ int main(void)
     GPIOC->BSRR = GPIO_BSRR_BR13;         
     //____________________________________________________________________________
 
-
     // Инициализация железо
     GPIO_init();
     EXTI_init();
     SSD1306_Init();    
 
     Chip8 core;               // Создание ядра CHIP-8
-    Init_Chip8(&core);        // Инициализация ядра
+    CHIP8_init(&core);        // Инициализация ядра
     
     int game = select_game(); // Вызов меню и выбор игры
 
@@ -53,7 +52,7 @@ int main(void)
     while (1)
     {
         SSD1306_Clear();  // Очистка кадра 
-        Run_Chip8(&core); 
+        CHIP8_run(&core); 
         SSD1306_Update(); // Обновление кадра
     }
 }

@@ -1,39 +1,38 @@
 #include "core.h"
 #include "stm32f4xx.h"
 #include <string.h>
-#include "pong.h"
+#include "games.h"
 #include "inits.h"
 #include "ssd1306.h"
 
-void Init_Chip8(Chip8 * chip8) 
+void CHIP8_init(Chip8 * chip8) 
 {
-    // Зануляем все поля структуры CHIP-8
     memset(chip8, 0, sizeof(*chip8)); 
 
     // С этого адреса начинается программа для CHIP-8
     chip8->pc = START_ADDRESS;        
 
-    // Копируем шрифтовой набор в ОЗУ
+    // Копирование шрифтового набора в ОЗУ
     memcpy(&chip8->memory[FONTSET_START_ADDRESS], fontset, sizeof(fontset));
 }
 
-void Run_Chip8(Chip8 * chip8)
+void CHIP8_run(Chip8 * chip8)
 {
     HandleInput(chip8);
 
-    // Выполняем 8 команд чипа
+    // Выполнение 8 команд чипа
     for (size_t i = 0; i < 8; i++) 
         Chip8_Cycle(chip8);
         
-    // Уменьшаем таймер ожидание
+    // Уменьшение таймера ожидание
     if (chip8->delay_timer > 0) 
         chip8->delay_timer--;
 
-    // Уменьшаем таймер звука
+    // Уменьшение таймера звука
     if (chip8->sound_timer > 0) 
         chip8->sound_timer--;
 
-    // Рисуем в экране
+    // Рисование
     for (size_t y = 0; y < 32; y++) 
     {
         for (size_t x = 0; x < 64; x++)

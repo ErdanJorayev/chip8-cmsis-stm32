@@ -17,12 +17,12 @@ LDFLAGS = $(MCU) -Tlinker_script.ld -nostartfiles -nodefaultlibs -nolibc -Wl,--g
 
 # Исходники проекта
 SRCS    = src/main.c      \
-		  src/pong.c      \
+		  src/games.c      \
 		  src/exti_init.c \
 		  src/gpio_init.c \
 		  src/menu.c      \
 		  src/buttons.c   \
-		  src/init_run_chip8.c \
+		  src/chip8_init.c \
 		  chip8/core.c    \
 		  chip8/fonts.c   \
           ssd1306/fonts.c \
