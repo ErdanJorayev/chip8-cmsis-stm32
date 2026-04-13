@@ -10,6 +10,7 @@ void EXTI_init(void)
                            SYSCFG_EXTICR2_EXTI7);
     SYSCFG->EXTICR[2] &= ~SYSCFG_EXTICR3_EXTI8;
 
+    // Общая маска 
     const uint32_t btn_mask = EXTI_FTSR_TR5 | EXTI_FTSR_TR6 |
                               EXTI_FTSR_TR7 | EXTI_FTSR_TR8;
 

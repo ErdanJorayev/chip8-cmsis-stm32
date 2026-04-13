@@ -26,7 +26,7 @@ void GPIO_init(void)
     GPIOB->AFR[0] |=  (GPIO_AFRL_AFSEL6_2 | GPIO_AFRL_AFSEL7_2);
 
 
-    // Кнопки PA5...PA8_____________________________________________
+    // Кнопки PA5...PA8______________________________________
     GPIOA->MODER &= ~(GPIO_MODER_MODER5 | GPIO_MODER_MODER6 |
                       GPIO_MODER_MODER7 | GPIO_MODER_MODER8);
     
@@ -34,7 +34,5 @@ void GPIO_init(void)
     GPIOA->PUPDR &= ~(GPIO_PUPDR_PUPDR5 | GPIO_PUPDR_PUPDR6 |
                       GPIO_PUPDR_PUPDR7 | GPIO_PUPDR_PUPDR8);
     GPIOA->PUPDR |=  (GPIO_PUPDR_PUPDR5_0 | GPIO_PUPDR_PUPDR6_0 |
-                      GPIO_PUPDR_PUPDR7_0 | GPIO_PUPDR_PUPDR8_0);
-                      
-                      
+                      GPIO_PUPDR_PUPDR7_0 | GPIO_PUPDR_PUPDR8_0);                    
 }

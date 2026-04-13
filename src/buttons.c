@@ -1,23 +1,9 @@
-#include "core.h"
 #include "stm32f4xx.h"
-#include <string.h>
-#include "pong.h"
+#include "core.h"
 
 volatile bool key_state[4] = {false, false, false, false}; // Массив для состояние кнопок
 
-void Chip8_Init(Chip8 * chip8) 
-{
-    // Зануляем все поля структуры CHIP-8
-    memset(chip8, 0, sizeof(*chip8)); 
-
-    // С этого адреса начинается программа для CHIP-8
-    chip8->pc = START_ADDRESS;        
-
-    // Копируем шрифтовой набор в ОЗУ
-    memcpy(&chip8->memory[FONTSET_START_ADDRESS], fontset, sizeof(fontset));
-}
-
-
+// Инициализация клавиатуры CHIP-8
 void HandleInput(Chip8 * chip8) 
 {
     chip8->keypad[0x4] = key_state[0];   
@@ -26,6 +12,7 @@ void HandleInput(Chip8 * chip8)
 
 }
 
+// Прерывание для кнопок
 void EXTI9_5_IRQHandler(void)
 {
    
