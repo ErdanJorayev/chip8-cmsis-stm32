@@ -3,7 +3,7 @@
 #include <string.h>
 #include "pong.h"
 
-static volatile bool key_state[4] = {false, false, false, false}; // Массив для состояние кнопок
+volatile bool key_state[4] = {false, false, false, false}; // Массив для состояние кнопок
 
 void Chip8_Init(Chip8 * chip8) 
 {

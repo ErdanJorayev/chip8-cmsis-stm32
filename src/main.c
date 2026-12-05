@@ -1,3 +1,4 @@
+#include <stdint.h>
 #include <string.h>
 #include "stm32f4xx.h"
 #include "ssd1306.h"
@@ -5,8 +6,10 @@
 #include "pong.h"
 #include "inits.h"
 
+extern key_state[];
+
 static void WorkChip8(Chip8 * chip8);
-enum games{ePong, eTetris, eSpace_Invaders};
+enum games{ePong = 1, eTetris, eSpace_Invaders};
 
 int main(void)
 {
@@ -25,7 +28,8 @@ int main(void)
 
     Chip8 core;        // Создание ядра CHIP-8
     Chip8_Init(&core); // Инициализация ядра
-    //Menu();
+    
+    int select_game = Menu();
     // Кидаем нашу игру в память CHIP-8
     memcpy(core.memory + START_ADDRESS, space_invaders, SPACE_INVADERS_SIZE);
 
@@ -74,19 +78,33 @@ void WorkChip8(Chip8 * chip8)
     }    
 }
 
-/*
-void Menu(void)
-{
-    uint8_t 
-    SSD1306_WriteString(0, 10, "Pong     <"); 
-    SSD1306_WriteString(0, 20, "Tetris   <");
+int Menu(void)
+{ 
+    int game = 1;
 
-    // Вывод на экран меню
-    // Мы можем выбирать игру через кнопки 
-    // Стрелка выбора игры рисуется отдельно, при нажатии кнопки просто меняется координа y
-    // При перемещении выбора кнопки у нас обновляется кадр
-    // После выбора у нас обычное число игры
-    // Потом через if else загружается игра в память
+    while(1)
+    {
+        show_menu(game);
+        
+        // Перемещаем курсор выбора игры
+        if (key_state[1] && game > 1) 
+            game--;
+        else if (key_state[0] && game < 3)
+            game++;
+        else if (key_state[2]) // Если выбрали, выходим из меню
+            break;
+    }
+    return game;
 }
 
-*/
+void show_menu(int gm)
+{
+    int coordinate = gm * 10;
+
+    SSD1306_Clear();
+    SSD1306_WriteString(0, 10, "Pong", ON);
+    SSD1306_WriteString(0, 20, "Tetris", ON);
+    SSD1306_WriteString(0, 30, "Space invaders", ON);
+    SSD1306_WriteChar(20, coordinate, "<", ON);
+    SSD1306_Update();
+}
