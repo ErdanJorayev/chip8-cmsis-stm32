@@ -35,4 +35,6 @@ void GPIO_init(void)
                       GPIO_PUPDR_PUPDR7 | GPIO_PUPDR_PUPDR8);
     GPIOA->PUPDR |=  (GPIO_PUPDR_PUPDR5_0 | GPIO_PUPDR_PUPDR6_0 |
                       GPIO_PUPDR_PUPDR7_0 | GPIO_PUPDR_PUPDR8_0);
+                      
+                      
 }
